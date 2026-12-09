@@ -176,11 +176,11 @@ export default function LivePreview({ apps = [] }) {
 				}
 				
 				.app-view img {
-					width: 100px;
-					height: 100px;
-					border-radius: 22px;
-					margin-top: 40px;
-					margin-bottom: 20px;
+					width: 84px;
+					height: 84px;
+					border-radius: 20px;
+					margin-top: 20px;
+					margin-bottom: 14px;
 					box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 				}
 				
@@ -201,10 +201,10 @@ export default function LivePreview({ apps = [] }) {
 				.app-view p {
 					font-size: 0.9rem;
 					color: #4b5563;
-					margin-bottom: 30px;
+					margin-bottom: 18px;
 					line-height: 1.5;
 					display: -webkit-box;
-					-webkit-line-clamp: 4;
+					-webkit-line-clamp: 3;
 					-webkit-box-orient: vertical;
 					overflow: hidden;
 				}
@@ -212,18 +212,18 @@ export default function LivePreview({ apps = [] }) {
 				.button-group {
 					display: flex;
 					flex-direction: column;
-					gap: 12px;
+					gap: 10px;
 					width: 80%;
 				}
 				
 				.launch-btn {
 					background: #22c55e;
 					color: #fff;
-					padding: 14px 24px;
+					padding: 11px 18px;
 					border-radius: 99px;
 					text-decoration: none;
 					font-weight: 600;
-					font-size: 1rem;
+					font-size: 0.9rem;
 					transition: transform 0.2s, background 0.2s;
 					border: none;
 					cursor: pointer;
@@ -233,6 +233,15 @@ export default function LivePreview({ apps = [] }) {
 				.launch-btn:hover {
 					transform: scale(1.02);
 					background: #16a34a;
+				}
+
+				.ios-btn {
+					background: #111827;
+					color: #fff;
+				}
+
+				.ios-btn:hover {
+					background: #1f2937;
 				}
 
 				.web-btn {
@@ -385,28 +394,42 @@ export default function LivePreview({ apps = [] }) {
 										sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
 									/>
 								</div>
-							) : (
-								<div className="app-view">
-									<img src={selectedApp.icon} alt={`${selectedApp.title} icon`} referrerPolicy="no-referrer" />
-									<h3>{selectedApp.title}</h3>
-									<span className="company">Michał Jaremczuk</span>
-									<p>{selectedApp.description}</p>
-									<div className="button-group">
-										{selectedApp.href.includes('play.google.com') ? (
-											<a href={selectedApp.href} target="_blank" rel="noopener noreferrer" className="launch-btn">
-												Install from Google Play
-											</a>
-										) : (
-											<button onClick={() => setShowIframe(true)} className="launch-btn live-preview-btn">
-												⚡ Live In-Screen Preview
-											</button>
-										)}
-										<a href={selectedApp.webHref || selectedApp.href} target="_blank" rel="noopener noreferrer" className="launch-btn web-btn">
-											{selectedApp.href.includes('play.google.com') ? 'View Web Version' : 'Open Website ↗'}
-										</a>
+							) : (() => {
+								const isPlayStore = selectedApp.href.includes('play.google.com');
+								const webUrl = selectedApp.webHref || (!isPlayStore ? selectedApp.href : null);
+								const canEmbed = Boolean(webUrl) && selectedApp.embeddable !== false;
+
+								return (
+									<div className="app-view">
+										<img src={selectedApp.icon} alt={`${selectedApp.title} icon`} referrerPolicy="no-referrer" />
+										<h3>{selectedApp.title}</h3>
+										<span className="company">Michał Jaremczuk</span>
+										<p>{selectedApp.description}</p>
+										<div className="button-group">
+											{isPlayStore && (
+												<a href={selectedApp.href} target="_blank" rel="noopener noreferrer" className="launch-btn">
+													Google Play
+												</a>
+											)}
+											{selectedApp.iosHref && (
+												<a href={selectedApp.iosHref} target="_blank" rel="noopener noreferrer" className="launch-btn ios-btn">
+													App Store (iOS)
+												</a>
+											)}
+											{canEmbed && (
+												<button onClick={() => setShowIframe(true)} className="launch-btn live-preview-btn">
+													⚡ Live Preview
+												</button>
+											)}
+											{webUrl && (
+												<a href={webUrl} target="_blank" rel="noopener noreferrer" className="launch-btn web-btn">
+													{isPlayStore ? 'View Web Version ↗' : 'Open Website ↗'}
+												</a>
+											)}
+										</div>
 									</div>
-								</div>
-							)}
+								);
+							})()}
 							
 							<div className="home-bar" onClick={handleGoHome} title="Swipe up to go home"></div>
 						</div>

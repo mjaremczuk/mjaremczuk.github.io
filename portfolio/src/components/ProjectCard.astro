@@ -12,6 +12,7 @@ interface Props {
 	accent?: 'primary' | 'secondary' | 'tertiary';
 	icon?: string;
 	webHref?: string;
+	iosHref?: string;
 }
 
 const {
@@ -26,8 +27,15 @@ const {
 	status = 'active',
 	accent = 'primary',
 	icon,
-	webHref
+	webHref,
+	iosHref
 } = Astro.props;
+
+const isPlayStore = href.includes('play.google.com');
+const hasDistinctWeb = Boolean(webHref && webHref !== href);
+const hasPlatformLinks = Boolean(iosHref) || hasDistinctWeb;
+const hasStats = Boolean(stars) || Boolean(forks);
+const hasFooter = hasStats || Boolean(metric) || hasPlatformLinks;
 
 // Accent color mapping
 const accentColor = `var(--color-accent-${accent})`;
@@ -86,48 +94,70 @@ const currentStatus = statusColors[status] || statusColors.active;
 	)}
 
 	<!-- Dynamic Stats & Progress Indicators -->
-	<footer class="card-footer">
-		<!-- Github Stats -->
-		{(Boolean(stars) || Boolean(forks)) && (
-			<div class="stats-row">
-				{Boolean(stars) && (
-					<div class="stat-item" title={`${stars} stars`}>
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-							<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-						</svg>
-						<span>{stars}</span>
-					</div>
-				)}
-				{Boolean(forks) && (
-					<div class="stat-item" title={`${forks} forks`}>
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="18" cy="18" r="3" />
-							<circle cx="6" cy="6" r="3" />
-							<circle cx="6" cy="18" r="3" />
-							<path d="M18 15V9a4 4 0 0 0-4-4H9" />
-							<line x1="6" y1="9" x2="6" y2="15" />
-						</svg>
-						<span>{forks}</span>
-					</div>
-				)}
-			</div>
-		)}
-
-		<!-- Dynamic Metric (e.g. Code Coverage, Speed, Downloads) -->
-		{metric && (
-			<div class="metric-container">
-				<div class="metric-header">
-					<span class="metric-label">{metric}</span>
-					{typeof metricValue === 'number' && <span class="metric-value">{metricValue}%</span>}
+	{hasFooter && (
+		<footer class="card-footer">
+			<!-- Github Stats -->
+			{hasStats && (
+				<div class="stats-row">
+					{Boolean(stars) && (
+						<div class="stat-item" title={`${stars} stars`}>
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+								<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+							</svg>
+							<span>{stars}</span>
+						</div>
+					)}
+					{Boolean(forks) && (
+						<div class="stat-item" title={`${forks} forks`}>
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="18" cy="18" r="3" />
+								<circle cx="6" cy="6" r="3" />
+								<circle cx="6" cy="18" r="3" />
+								<path d="M18 15V9a4 4 0 0 0-4-4H9" />
+								<line x1="6" y1="9" x2="6" y2="15" />
+							</svg>
+							<span>{forks}</span>
+						</div>
+					)}
 				</div>
-				{typeof metricValue === 'number' && (
-					<div class="progress-bar-bg" aria-hidden="true">
-						<div class="progress-bar-fill" style={`width: ${metricValue}%; background: linear-gradient(90deg, var(--accent-glow) 0%, var(--color-accent-secondary) 100%);`}></div>
+			)}
+
+			{hasPlatformLinks && (
+				<div class="platform-links">
+					{isPlayStore && (
+						<a href={href} class="platform-pill" target="_blank" rel="noopener noreferrer">
+							Google Play ↗
+						</a>
+					)}
+					{iosHref && (
+						<a href={iosHref} class="platform-pill" target="_blank" rel="noopener noreferrer">
+							App Store ↗
+						</a>
+					)}
+					{hasDistinctWeb && (
+						<a href={webHref} class="platform-pill" target="_blank" rel="noopener noreferrer">
+							Web App ↗
+						</a>
+					)}
+				</div>
+			)}
+
+			<!-- Dynamic Metric (e.g. Code Coverage, Speed, Downloads) -->
+			{metric && (
+				<div class="metric-container">
+					<div class="metric-header">
+						<span class="metric-label">{metric}</span>
+						{typeof metricValue === 'number' && <span class="metric-value">{metricValue}%</span>}
 					</div>
-				)}
-			</div>
-		)}
-	</footer>
+					{typeof metricValue === 'number' && (
+						<div class="progress-bar-bg" aria-hidden="true">
+							<div class="progress-bar-fill" style={`width: ${metricValue}%; background: linear-gradient(90deg, var(--accent-glow) 0%, var(--color-accent-secondary) 100%);`}></div>
+						</div>
+					)}
+				</div>
+			)}
+		</footer>
+	)}
 </article>
 
 <style>
@@ -339,6 +369,41 @@ const currentStatus = statusColors[status] || statusColors.active;
 		transform: scale(1.15);
 		opacity: 1;
 		color: var(--accent-glow);
+	}
+
+	/* Multi-platform Store / Web Links */
+	.platform-links {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.platform-pill {
+		display: inline-flex;
+		align-items: center;
+		font-family: var(--font-mono);
+		font-size: 0.725rem;
+		font-weight: 500;
+		color: var(--color-text-primary);
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 99px;
+		padding: 4px 10px;
+		text-decoration: none;
+		transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+	}
+
+	.platform-pill:hover {
+		border-color: var(--accent-glow);
+		background: color-mix(in oklab, var(--accent-glow) 12%, transparent);
+		color: #ffffff;
+	}
+
+	.platform-pill:focus-visible {
+		outline: 2px solid var(--accent-glow);
+		outline-offset: 2px;
 	}
 
 	/* Dynamic Metrics Progress bar */
